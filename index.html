@@ -48,6 +48,24 @@
     position:relative;
   }
 
+  body::before{
+    content:'';
+    position:fixed;
+    inset:-20%;
+    background:
+      linear-gradient(115deg, transparent 0 35%, rgba(255,255,255,.08) 45%, transparent 55% 100%),
+      radial-gradient(circle at 22% 18%, rgba(232,198,115,.18), transparent 24%),
+      radial-gradient(circle at 80% 78%, rgba(216,138,147,.16), transparent 26%);
+    pointer-events:none;
+    z-index:0;
+    animation:skySheen 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes skySheen{
+    from{transform:translate3d(-2%, -1%, 0) rotate(-2deg);opacity:.65;}
+    to{transform:translate3d(2%, 1%, 0) rotate(2deg);opacity:1;}
+  }
+
   /* ---------- Ambient night sky ---------- */
   #stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
   .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle ease-in-out infinite;}
@@ -124,10 +142,24 @@
     transform:rotate(-0.4deg);
     animation:letterReveal .75s cubic-bezier(.22,1,.36,1) both;
     position:relative;
+    overflow:hidden;
+  }
+  .letter-card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(120deg, transparent 0 35%, rgba(255,255,255,.45) 48%, transparent 62% 100%);
+    transform:translateX(-115%);
+    animation:paperGlimmer 7s ease-in-out infinite 1.5s;
+    pointer-events:none;
   }
   @keyframes letterReveal{
     from{opacity:0;transform:translateY(30px) rotate(-3deg) scale(.96);}
     to{opacity:1;transform:translateY(0) rotate(-0.4deg) scale(1);}
+  }
+  @keyframes paperGlimmer{
+    0%,42%,100%{transform:translateX(-115%);}
+    55%{transform:translateX(115%);}
   }
   .letter-card.hidden-state{display:none!important;}
 
@@ -152,11 +184,24 @@
     background:linear-gradient(135deg,var(--rose),var(--rose-deep));
     color:#fff;padding:.95rem 2.2rem;font-size:1.05rem;
     box-shadow:0 10px 24px -6px rgba(181,73,91,.55);
+    animation:yesGlow 2.8s ease-in-out infinite;
+  }
+  @keyframes yesGlow{
+    0%,100%{box-shadow:0 10px 24px -6px rgba(181,73,91,.55);}
+    50%{box-shadow:0 14px 30px -5px rgba(181,73,91,.78),0 0 0 6px rgba(216,138,147,.12);}
   }
   .btn-yes:active{transform:scale(.97);}
   .btn-no{
     background:transparent;border:1.5px solid rgba(43,34,48,.18);color:var(--ink-text-soft);
     padding:.8rem 1.5rem;font-size:.92rem;white-space:nowrap;
+    min-width:92px;
+  }
+  .btn-no.teasing{animation:noWiggle .35s ease both;}
+  @keyframes noWiggle{
+    0%,100%{transform:translateX(0) rotate(0deg);}
+    25%{transform:translateX(-5px) rotate(-2deg);}
+    55%{transform:translateX(6px) rotate(2deg);}
+    80%{transform:translateX(-2px) rotate(-1deg);}
   }
   .btn-gold-outline{
     background:transparent;border:1.5px solid var(--gold);color:var(--burgundy);
@@ -247,11 +292,40 @@
   #modal.active .modal-card{transform:scale(1);}
   .modal-card h3{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.6rem;margin:.2rem 0 .4rem;color:var(--burgundy);}
   .modal-card p{color:var(--ink-text-soft);font-size:.9rem;margin:0 0 1.3rem;}
+  .download-note{font-size:.78rem;color:var(--ink-text-soft);margin:.2rem 0 .7rem;min-height:1.1rem;}
+
+  @media (max-width: 520px){
+    body{align-items:flex-start;padding:1rem 0 1.6rem;}
+    main{padding:0 .75rem;}
+    .envelope-wrap{width:205px;margin-top:10vh;}
+    .letter-card{width:100%;max-width:390px;border-radius:12px;padding:1.45rem 1rem 1.25rem;transform:none;}
+    h1.lc-title{font-size:1.72rem;}
+    .lc-sub{font-size:.86rem;margin-bottom:1.2rem;}
+    #buttons-row{height:auto;min-height:4.5rem;gap:.55rem;flex-wrap:wrap;}
+    .btn-yes,.btn-no{min-height:46px;}
+    .btn-yes{padding:.88rem 1.55rem;}
+    .btn-no{padding:.78rem 1rem;max-width:46vw;overflow:hidden;text-overflow:ellipsis;}
+    .pill-box{padding:.85rem;margin-bottom:.85rem;}
+    .modal-card{max-width:92vw;padding:1.45rem 1rem;}
+  }
 
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{
       animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;
     }
+  }
+
+  /* Aesthetic Floating Hearts / Emojis */
+  @keyframes floatHeart {
+    0% { transform: translateY(0) scale(1) rotate(-10deg); opacity: 1; }
+    100% { transform: translateY(-100vh) scale(1.5) rotate(20deg); opacity: 0; }
+  }
+  .floating-heart {
+    position: fixed;
+    bottom: -50px;
+    pointer-events: none;
+    animation: floatHeart 4s ease-in forwards;
+    z-index: 1000;
   }
 </style>
 </head>
@@ -351,23 +425,23 @@ document.addEventListener('DOMContentLoaded', () => {
      EDIT ME — personalize the whole letter from right here
      ========================================================= */
   const CONFIG = {
-    hisName: "Zillur",
-    herName: "Jaan",                 // 👉 put her actual name here
+    hisName: "Al-Amin",
+    herName: "Jerin",                 // 👉 put her actual name here
 
     // 👉 Optional: get pinged on Telegram the moment she taps Yes or locks in a date.
     // Setup is in /README.md. Two ways to deploy the /api functions:
-    //   - Same Vercel project as this page → enabled: true, baseUrl: "" (relative /api calls)
-    //   - A separately hosted backend       → enabled: true, baseUrl: "https://your-backend-url"
+    //   - Same Vercel project as this page -> enabled: true, baseUrl: "" (relative /api calls)
+    //   - A separately hosted backend       -> enabled: true, baseUrl: "https://your-backend-url"
     // Leave enabled: false and the page works perfectly fine on its own, no backend needed.
     backend: {
-      enabled: false,
+      enabled: true,
       baseUrl: ""
     },
 
     question: "Will you be my Valentine?",
     questionSub: "just one word stands between us and a really good time",
-    successTitle: "Best decision you've ever made 🌹",
-    successSub: "I can't wait to spend it with you.",
+    successTitle: "Best decision you've ever made 🎀",
+    successSub: "I can't wait to spend it with you 🎀.",
 
     // Set to "YYYY-MM-DD" to show a live "days together" counter, or leave null to hide it
     startDate: null,
@@ -375,7 +449,7 @@ document.addEventListener('DOMContentLoaded', () => {
     timeline: [
       { label: "The Beginning", text: "When we first met..." },
       { label: "The Spark", text: "Our favorite inside joke." },
-      { label: "Today", text: "You saying a big YES! ❤️", isToday: true }
+      { label: "Today", text: "You saying a big YES!", isToday: true }
     ],
 
     // Cycled through randomly with the "Give me another" button
@@ -393,11 +467,11 @@ document.addEventListener('DOMContentLoaded', () => {
     ],
 
     dateVibes: [
-      { value: "coffee", label: "Coffee & Sweet Desserts ☕" },
-      { value: "dinner", label: "Fancy Romantic Dinner 🍷" },
-      { value: "street", label: "Street Food Adventure 🌮" },
-      { value: "movie", label: "Movie Night & Popcorn 🍿" },
-      { value: "surprise", label: "Surprise Me! 🎁" }
+      { value: "coffee", label: "Coffee & Sweet Desserts" },
+      { value: "dinner", label: "Fancy Romantic Dinner" },
+      { value: "street", label: "Street Food Adventure" },
+      { value: "movie", label: "Movie Night & Popcorn" },
+      { value: "surprise", label: "Surprise Me!" }
     ]
   };
 
@@ -503,62 +577,32 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('wax-seal').addEventListener('click', openLetter);
   introStage.addEventListener('click', openLetter);
 
-  /* ---------------- The "No" button runs away ---------------- */
+  /* ---------------- The "No" button changes text ---------------- */
   const noBtn = document.getElementById('no-btn');
   const yesBtn = document.getElementById('yes-btn');
-  const funnyPhrases = ["Are you sure?", "Wrong button! 😉", "Oops, missed!", "Try again!", "Haha, nope!", "Just say Yes 💖"];
+  const funnyPhrases = ["Are you sure?", "Think again!", "Give it another thought!", "You sure sure?", "Don't do this to me!", "I'm gonna cry!", "You're breaking my heart ;(", "Just say Yes!"];
   let hoverCount = 0;
   let yesScale = 1;
 
   function dodge(e) {
     if (e && e.cancelable) e.preventDefault();
     vibe(8);
-    if (noBtn.style.position !== 'fixed') {
-      noBtn.style.position = 'fixed';
-      noBtn.style.zIndex = '100';
-    }
-    const margin = 14;
-    const btnW = noBtn.offsetWidth || 90;
-    const btnH = noBtn.offsetHeight || 44;
-    const cardRect = letterCard.getBoundingClientRect();
-
-    // Only ever land OUTSIDE the letter card, never on top of its text/buttons
-    const zones = [];
-    const topSpace = cardRect.top - margin * 2;
-    if (topSpace > btnH) {
-      zones.push({ minY: margin, maxY: cardRect.top - margin - btnH });
-    }
-    const bottomY0 = cardRect.bottom + margin;
-    const bottomSpace = window.innerHeight - bottomY0 - margin;
-    if (bottomSpace > btnH) {
-      zones.push({ minY: bottomY0, maxY: window.innerHeight - margin - btnH });
-    }
-
-    const minX = margin;
-    const maxX = Math.max(minX, window.innerWidth - btnW - margin);
-    const randomX = minX + Math.floor(Math.random() * Math.max(1, maxX - minX));
-
-    if (zones.length) {
-      const zone = zones[Math.floor(Math.random() * zones.length)];
-      const randomY = zone.minY + Math.floor(Math.random() * Math.max(1, zone.maxY - zone.minY));
-      noBtn.style.left = `${randomX}px`;
-      noBtn.style.top = `${randomY}px`;
-    } else {
-      // No room above/below (very short screen) — tuck it into a top corner, still clear of the card
-      noBtn.style.left = `${randomX}px`;
-      noBtn.style.top = `${margin}px`;
-    }
-
+    
+    // Instead of moving, just change the text
     noBtn.textContent = funnyPhrases[hoverCount % funnyPhrases.length];
     hoverCount++;
-    if (yesScale < 1.6) {
-      yesScale += 0.12;
-      yesBtn.style.transform = `scale(${yesScale})`;
-    }
+    
+    // Grow the Yes button substantially
+    yesScale += 0.20;
+    yesBtn.style.transform = `scale(${yesScale})`;
+    
+    // Add aesthetic animation class to No button to shake it lightly
+    noBtn.classList.remove('teasing');
+    void noBtn.offsetWidth; // trigger reflow
+    noBtn.classList.add('teasing');
   }
-  noBtn.addEventListener('mouseover', dodge);
-  noBtn.addEventListener('touchstart', dodge, { passive: false });
-  noBtn.addEventListener('click', dodge); // safety net: if a click ever lands anyway, it just dodges again
+  // Remove mouseover/touchstart so it only happens on actual click/tap, making it mobile friendly
+  noBtn.addEventListener('click', dodge);
 
   /* ---------------- Yes! ---------------- */
   const stageQuestion = document.getElementById('stage-question');
@@ -567,17 +611,27 @@ document.addEventListener('DOMContentLoaded', () => {
   yesBtn.addEventListener('click', () => {
     vibe(20);
 
-    // Retire the runaway "No" button completely — it's done its job, and being
-    // position:fixed it would otherwise keep floating over content as the page
-    // grows and you scroll through the success stage below.
+    // Retire the runaway "No" button completely
     noBtn.style.display = 'none';
-    noBtn.style.position = '';
-    noBtn.style.left = '';
-    noBtn.style.top = '';
 
     stageQuestion.classList.add('hidden-state');
     stageSuccess.classList.remove('hidden-state');
     massiveBurst();
+
+    // Aesthetic animation: floating hearts / pookies
+    for (let i = 0; i < 24; i++) {
+      setTimeout(() => {
+        const heart = document.createElement('div');
+        heart.innerHTML = Math.random() > 0.5 ? '🎀' : '💖';
+        heart.className = 'floating-heart';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+        heart.style.fontSize = (Math.random() * 1.5 + 1.2) + 'rem';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 5000);
+      }, Math.random() * 1200);
+    }
+
     initSuccessStage();
     notifyBackend('/api/yes');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -670,7 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lastChosen = { dateStr: niceDate, vibeLabel: vibeObj ? vibeObj.label : '' };
 
     document.getElementById('modal-text').textContent =
-      `${niceDate || 'Our date'} · ${lastChosen.vibeLabel}. I can't wait to see you then.`;
+      `${niceDate || 'Our date'} - ${lastChosen.vibeLabel}. I can't wait to see you then.`;
 
     notifyBackend('/api/plan', { date: lastChosen.dateStr, vibe: lastChosen.vibeLabel });
 
@@ -707,7 +761,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8c673';
     ctx.font = '30px Georgia';
-    ctx.fillText('✦', 500, 120);
+    ctx.fillText('*', 500, 120);
 
     ctx.fillStyle = '#fbf4e7';
     ctx.font = 'italic 54px Georgia';
@@ -733,12 +787,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ctx.fillStyle = 'rgba(251,244,231,0.7)';
     ctx.font = 'italic 20px Georgia';
-    ctx.fillText('A little proof that love said yes.', 500, 540);
+    ctx.fillText('A little proof that love said yes 🎀.', 500, 540);
 
-    const link = document.createElement('a');
-    link.download = 'our-date-keepsake.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    const dataUrl = canvas.toDataURL('image/png');
+    
+    if (navigator.share) {
+      // Try Web Share API (mobile native)
+      fetch(dataUrl)
+        .then(res => res.blob())
+        .then(blob => {
+          const file = new File([blob], 'our-date.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({
+              files: [file],
+              title: 'Our Date!',
+              text: 'It is a date! 🎀'
+            }).catch(err => {
+              // Share failed or cancelled, fallback
+              downloadFallback(dataUrl);
+            });
+          } else {
+            downloadFallback(dataUrl);
+          }
+        }).catch(() => downloadFallback(dataUrl));
+    } else {
+      downloadFallback(dataUrl);
+    }
+    
+    function downloadFallback(url) {
+      const link = document.createElement('a');
+      link.download = 'our-date-keepsake.png';
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      // Also show it in the modal just in case mobile blocked the download silently
+      const modalText = document.getElementById('modal-text');
+      if (!document.getElementById('mobile-dl-img')) {
+        const img = document.createElement('img');
+        img.id = 'mobile-dl-img';
+        img.src = url;
+        img.style.width = '100%';
+        img.style.borderRadius = '8px';
+        img.style.marginTop = '15px';
+        img.style.boxShadow = '0 10px 20px rgba(0,0,0,0.2)';
+        
+        const hint = document.createElement('small');
+        hint.innerHTML = "<br><i>If the download didn't work, long-press the image below to save it!</i>";
+        hint.style.display = 'block';
+        hint.style.marginTop = '10px';
+        hint.style.color = 'var(--ink-text-soft)';
+        
+        modalText.appendChild(hint);
+        modalText.appendChild(img);
+      }
+    }
   });
 
 });
