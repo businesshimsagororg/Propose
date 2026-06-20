@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#14122B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>A Letter For You</title>
+
+<!-- Canvas Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<!-- Fonts: a romantic display serif + a clean humanist body face -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#14122B;
+    --plum:#2b1c3d;
+    --gold:#e8c673;
+    --gold-soft:rgba(232,198,115,.35);
+    --rose:#d88a93;
+    --rose-deep:#b5495b;
+    --burgundy:#7a2638;
+    --burgundy-deep:#5c1c2a;
+    --parchment:#fbf4e7;
+    --parchment-edge:#f1e3c8;
+    --ink-text:#2b2230;
+    --ink-text-soft:#6b5f6e;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100dvh;
+    font-family:'Outfit',sans-serif;
+    color:var(--ink-text);
+    background:linear-gradient(160deg,var(--ink) 0%, var(--plum) 55%, var(--ink) 100%);
+    overflow-x:hidden;
+    overscroll-behavior-y:none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:2rem 0;
+    position:relative;
+  }
+
+  /* ---------- Ambient night sky ---------- */
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:.15;}50%{opacity:.9;}}
+
+  .aurora{position:fixed;border-radius:50%;filter:blur(60px);z-index:0;pointer-events:none;opacity:.35;animation:drift 18s ease-in-out infinite;}
+  .aurora.a1{width:60vw;height:60vw;top:-20vw;left:-15vw;background:radial-gradient(circle,var(--rose),transparent 70%);}
+  .aurora.a2{width:55vw;height:55vw;bottom:-25vw;right:-15vw;background:radial-gradient(circle,var(--gold),transparent 70%);animation-delay:4s;}
+  @keyframes drift{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(4%,3%) scale(1.08);}}
+
+  #petals{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+  .petal{position:absolute;bottom:-10vh;animation:floatUp linear infinite;opacity:0;}
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0) rotate(0deg) scale(.6);opacity:0;}
+    15%{opacity:.85;}
+    100%{transform:translateY(-115dvh) translateX(20px) rotate(300deg) scale(1.3);opacity:0;}
+  }
+
+  main{width:100%;display:flex;justify-content:center;position:relative;z-index:10;padding:0 1rem;}
+
+  /* ---------- Intro: envelope + wax seal ---------- */
+  #intro-stage{text-align:center;cursor:pointer;}
+  .envelope-wrap{position:relative;width:230px;max-width:74vw;aspect-ratio:230/150;margin:0 auto 1.5rem;perspective:1000px;}
+  .envelope-back{
+    position:absolute;inset:0;border-radius:10px;
+    background:linear-gradient(135deg,var(--burgundy),var(--burgundy-deep));
+    box-shadow:0 25px 55px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(232,198,115,.25);
+  }
+  .envelope-back::after{
+    content:'';position:absolute;left:0;right:0;bottom:0;height:58%;
+    background:linear-gradient(to top, rgba(0,0,0,.22), transparent);
+    border-radius:0 0 10px 10px;
+  }
+  .envelope-flap{
+    position:absolute;top:0;left:0;width:100%;height:62%;
+    background:linear-gradient(135deg,#8b2942,#6c1f30);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:top center;
+    box-shadow:inset 0 4px 14px rgba(0,0,0,.35);
+    transition:transform .9s cubic-bezier(.65,-.4,.7,.15), opacity .6s ease .25s;
+    z-index:2;
+  }
+  .envelope-wrap.opened .envelope-flap{transform:rotateX(-155deg);opacity:.85;}
+  .wax-seal{
+    position:absolute;left:50%;top:43%;width:58px;height:58px;transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #c4536a, var(--burgundy) 60%, var(--burgundy-deep));
+    border:2px solid rgba(232,198,115,.65);
+    color:var(--gold);font-size:1.5rem;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 16px rgba(0,0,0,.4), 0 0 0 4px rgba(232,198,115,.12);
+    z-index:5;cursor:pointer;touch-action:manipulation;
+    animation:sealPulse 2.4s ease-in-out infinite;
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1), opacity .5s ease;
+  }
+  .envelope-wrap.opened .wax-seal{transform:translate(-50%,-50%) scale(.3) rotate(35deg);opacity:0;}
+  @keyframes sealPulse{
+    0%,100%{box-shadow:0 6px 16px rgba(0,0,0,.4),0 0 0 4px rgba(232,198,115,.12);}
+    50%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 10px rgba(232,198,115,.22);}
+  }
+  .intro-hint{
+    margin-top:.25rem;color:var(--parchment-edge);font-size:.85rem;letter-spacing:.04em;
+    font-style:italic;font-family:'Cormorant Garamond',serif;opacity:.75;
+  }
+  #intro-stage.hidden-state{display:none!important;}
+
+  /* ---------- The letter ---------- */
+  .letter-card{
+    width:92%;max-width:420px;
+    background:var(--parchment);
+    border:1px solid var(--gold-soft);
+    border-radius:14px;
+    padding:2rem 1.6rem 1.8rem;
+    box-shadow:0 30px 60px -15px rgba(0,0,0,.5), 0 0 50px rgba(232,198,115,.12);
+    transform:rotate(-0.4deg);
+    animation:letterReveal .75s cubic-bezier(.22,1,.36,1) both;
+    position:relative;
+  }
+  @keyframes letterReveal{
+    from{opacity:0;transform:translateY(30px) rotate(-3deg) scale(.96);}
+    to{opacity:1;transform:translateY(0) rotate(-0.4deg) scale(1);}
+  }
+  .letter-card.hidden-state{display:none!important;}
+
+  .ornament{text-align:center;color:var(--gold);font-size:1rem;letter-spacing:.3em;margin-bottom:.5rem;}
+  .divider{display:flex;align-items:center;gap:.6rem;margin:1.1rem 0;}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gold-soft);}
+  .divider span{color:var(--gold);font-size:.75rem;}
+
+  h1.lc-title{
+    font-family:'Cormorant Garamond',serif;font-weight:700;font-style:italic;
+    font-size:2rem;line-height:1.15;text-align:center;margin:.2rem 0 .35rem;color:var(--ink-text);
+  }
+  .lc-sub{text-align:center;color:var(--ink-text-soft);font-size:.92rem;margin:0 0 1.6rem;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:'Outfit',sans-serif;font-weight:600;border:none;border-radius:999px;
+    cursor:pointer;touch-action:manipulation;transition:transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease;
+  }
+  .btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  .btn-yes{
+    background:linear-gradient(135deg,var(--rose),var(--rose-deep));
+    color:#fff;padding:.95rem 2.2rem;font-size:1.05rem;
+    box-shadow:0 10px 24px -6px rgba(181,73,91,.55);
+  }
+  .btn-yes:active{transform:scale(.97);}
+  .btn-no{
+    background:transparent;border:1.5px solid rgba(43,34,48,.18);color:var(--ink-text-soft);
+    padding:.8rem 1.5rem;font-size:.92rem;white-space:nowrap;
+  }
+  .btn-gold-outline{
+    background:transparent;border:1.5px solid var(--gold);color:var(--burgundy);
+    padding:.75rem 1.3rem;font-size:.88rem;width:100%;
+  }
+  .btn-gold-outline:active{transform:scale(.98);}
+  .btn-primary-full{
+    width:100%;background:linear-gradient(135deg,var(--burgundy),var(--burgundy-deep));
+    color:var(--parchment);padding:.95rem 1rem;font-size:1.02rem;
+    box-shadow:0 12px 26px -8px rgba(122,38,56,.5);
+  }
+  .btn-primary-full:active{transform:scale(.98);}
+
+  #buttons-row{display:flex;gap:.7rem;align-items:center;justify-content:center;position:relative;height:4.5rem;}
+
+  /* ---------- Success stage ---------- */
+  #stage-success.hidden-state{display:none!important;}
+  #stage-success{text-align:left;}
+
+  .pill-box{
+    background:rgba(122,38,56,.05);
+    border:1px solid var(--gold-soft);
+    border-radius:12px;padding:1rem 1.1rem;margin-bottom:1.1rem;
+  }
+  .pill-box h3{
+    font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.05rem;
+    margin:0 0 .6rem;color:var(--burgundy);display:flex;align-items:center;gap:.4rem;
+  }
+
+  .days-counter{display:flex;align-items:baseline;gap:.45rem;justify-content:center;margin-bottom:.2rem;}
+  .days-counter #days-number{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:2.4rem;color:var(--burgundy);}
+  .days-counter .days-label{font-size:.85rem;color:var(--ink-text-soft);}
+
+  /* timeline */
+  .timeline-container{position:relative;padding-left:1.4rem;}
+  .timeline-container::before{
+    content:'';position:absolute;left:.28rem;top:.3rem;bottom:.1rem;width:1.5px;background:var(--gold-soft);
+  }
+  .timeline-item{position:relative;margin-bottom:.95rem;font-size:.85rem;}
+  .timeline-item:last-child{margin-bottom:0;}
+  .timeline-item::before{
+    content:'';position:absolute;left:-1.32rem;top:.25rem;width:8px;height:8px;border-radius:50%;
+    background:var(--rose);box-shadow:0 0 0 3px rgba(216,138,147,.25);
+  }
+  .timeline-item.is-today::before{background:var(--gold);box-shadow:0 0 0 3px rgba(232,198,115,.3);}
+  .timeline-item .t-label{font-weight:700;color:var(--ink-text);display:block;}
+  .timeline-item.is-today .t-label{color:var(--burgundy);}
+  .timeline-item p{margin:.15rem 0 0;color:var(--ink-text-soft);}
+
+  /* reason card */
+  .reason-card{text-align:center;}
+  .reason-meta{font-size:.72rem;letter-spacing:.06em;color:var(--ink-text-soft);text-transform:uppercase;margin-bottom:.5rem;}
+  #reason-text{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.12rem;line-height:1.45;
+    color:var(--ink-text);min-height:3.2em;display:flex;align-items:center;justify-content:center;
+    transition:opacity .25s ease;margin-bottom:.85rem;
+  }
+  #reason-text.fading{opacity:0;}
+
+  /* form */
+  .field-label{display:block;font-size:.82rem;font-weight:600;color:var(--ink-text-soft);margin:0 0 .4rem .1rem;}
+  .field{
+    width:100%;padding:.78rem 1rem;border-radius:10px;border:1px solid rgba(43,34,48,.15);
+    background:rgba(255,255,255,.7);font-size:.95rem;font-family:'Outfit',sans-serif;color:var(--ink-text);
+    -webkit-appearance:none;appearance:none;
+  }
+  .field:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);}
+  .select-wrap{position:relative;}
+  .select-wrap::after{
+    content:'▾';position:absolute;right:1rem;top:50%;transform:translateY(-50%);
+    color:var(--burgundy);pointer-events:none;font-size:.9rem;
+  }
+
+  /* ---------- Modal ---------- */
+  #modal{
+    position:fixed;inset:0;background:rgba(20,18,43,.7);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;z-index:50;padding:1rem;
+    opacity:0;transition:opacity .35s ease;
+  }
+  #modal.hidden-state{display:none!important;}
+  #modal.active{opacity:1;}
+  .modal-card{
+    background:var(--parchment);border:1px solid var(--gold-soft);border-radius:16px;
+    padding:2rem 1.6rem;max-width:340px;width:100%;text-align:center;
+    box-shadow:0 30px 60px -10px rgba(0,0,0,.5);
+    transform:scale(.94);transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  #modal.active .modal-card{transform:scale(1);}
+  .modal-card h3{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.6rem;margin:.2rem 0 .4rem;color:var(--burgundy);}
+  .modal-card p{color:var(--ink-text-soft);font-size:.9rem;margin:0 0 1.3rem;}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{
+      animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="aurora a1"></div>
+<div class="aurora a2"></div>
+<div id="petals"></div>
+
+<main>
+  <!-- ================= INTRO: SEALED ENVELOPE ================= -->
+  <div id="intro-stage">
+    <div class="envelope-wrap" id="envelope-wrap">
+      <div class="envelope-back"></div>
+      <div class="envelope-flap"></div>
+      <button class="wax-seal" id="wax-seal" aria-label="Open the letter">&#10084;</button>
+    </div>
+    <p class="intro-hint">tap the seal to open your letter</p>
+  </div>
+
+  <!-- ================= THE LETTER ================= -->
+  <div class="letter-card hidden-state" id="letter-card">
+
+    <!-- Stage 1: the question -->
+    <div id="stage-question">
+      <div class="ornament">&#10022;</div>
+      <h1 class="lc-title" id="q-title">Will you be my Valentine?</h1>
+      <p class="lc-sub" id="q-sub">just one word stands between us and a really good time</p>
+
+      <div id="buttons-row">
+        <button id="yes-btn" class="btn btn-yes">Yes</button>
+        <button id="no-btn" class="btn btn-no">No</button>
+      </div>
+    </div>
+
+    <!-- Stage 2: success -->
+    <div id="stage-success" class="hidden-state">
+      <div style="text-align:center;margin-bottom:1.1rem;">
+        <h2 class="lc-title" style="font-size:1.7rem;" id="success-title">Best decision you've ever made &#127801;</h2>
+        <p class="lc-sub" style="margin-bottom:0;" id="success-sub">I can't wait to spend it with you.</p>
+      </div>
+
+      <div class="pill-box" id="days-box" style="display:none;">
+        <div class="days-counter"><span id="days-number">0</span><span class="days-label">days of us &#128156;</span></div>
+      </div>
+
+      <div class="pill-box reason-card">
+        <h3>&#128172; A reason I love you</h3>
+        <p class="reason-meta"><span id="reason-index">1</span> of <span id="reason-total"></span></p>
+        <p id="reason-text" aria-live="polite"></p>
+        <button id="reason-btn" class="btn btn-gold-outline">Give me another &rarr;</button>
+      </div>
+
+      <div class="pill-box">
+        <h3>&#128340; Our little timeline</h3>
+        <div class="timeline-container" id="timeline-container"></div>
+      </div>
+
+      <div style="margin-top:1.3rem;">
+        <h3 style="font-family:'Cormorant Garamond',serif;font-weight:600;text-align:center;color:var(--burgundy);margin-bottom:.9rem;">Plan our date &#128150;</h3>
+        <form id="date-form" style="display:flex;flex-direction:column;gap:.95rem;">
+          <div>
+            <label class="field-label" for="date-picker">Pick a date &#128197;</label>
+            <input type="date" id="date-picker" required class="field">
+          </div>
+          <div>
+            <label class="field-label" for="food-picker">Choose our vibe &#127858;</label>
+            <div class="select-wrap">
+              <select id="food-picker" required class="field" style="padding-right:2.4rem;">
+                <option value="" disabled selected>Select an option&hellip;</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary-full">Lock it in &#128274;</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= MODAL ================= -->
+<div id="modal" class="hidden-state">
+  <div class="modal-card">
+    <div style="font-size:2.4rem;margin-bottom:.4rem;">&#129392;</div>
+    <h3>It's official</h3>
+    <p id="modal-text">It's a date. I can't wait to see you then.</p>
+    <button id="download-keepsake" class="btn btn-gold-outline" style="margin-bottom:.6rem;">Download keepsake card &#128140;</button>
+    <button id="close-modal" class="btn btn-primary-full">Close</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* =========================================================
+     EDIT ME — personalize the whole letter from right here
+     ========================================================= */
+  const CONFIG = {
+    hisName: "Zillur",
+    herName: "Jaan",                 // 👉 put her actual name here
+
+    // 👉 Optional: get pinged on Telegram the moment she taps Yes or locks in a date.
+    // Setup is in /README.md. Two ways to deploy the /api functions:
+    //   - Same Vercel project as this page → enabled: true, baseUrl: "" (relative /api calls)
+    //   - A separately hosted backend       → enabled: true, baseUrl: "https://your-backend-url"
+    // Leave enabled: false and the page works perfectly fine on its own, no backend needed.
+    backend: {
+      enabled: false,
+      baseUrl: ""
+    },
+
+    question: "Will you be my Valentine?",
+    questionSub: "just one word stands between us and a really good time",
+    successTitle: "Best decision you've ever made 🌹",
+    successSub: "I can't wait to spend it with you.",
+
+    // Set to "YYYY-MM-DD" to show a live "days together" counter, or leave null to hide it
+    startDate: null,
+
+    timeline: [
+      { label: "The Beginning", text: "When we first met..." },
+      { label: "The Spark", text: "Our favorite inside joke." },
+      { label: "Today", text: "You saying a big YES! ❤️", isToday: true }
+    ],
+
+    // Cycled through randomly with the "Give me another" button
+    reasons: [
+      "The way you laugh at your own jokes before you've even finished telling them.",
+      "How you remember the tiny things I forget.",
+      "Your voice is genuinely my favorite sound.",
+      "You make ordinary days feel like an adventure.",
+      "The way you say my name.",
+      "Your hugs fix almost everything.",
+      "How brave and kind you are, even on hard days.",
+      "You + me has always just felt like home.",
+      "The way you get excited about small, silly things.",
+      "How you somehow make me a better person without trying."
+    ],
+
+    dateVibes: [
+      { value: "coffee", label: "Coffee & Sweet Desserts ☕" },
+      { value: "dinner", label: "Fancy Romantic Dinner 🍷" },
+      { value: "street", label: "Street Food Adventure 🌮" },
+      { value: "movie", label: "Movie Night & Popcorn 🍿" },
+      { value: "surprise", label: "Surprise Me! 🎁" }
+    ]
+  };
+
+  document.title = `A letter for ${CONFIG.herName}`;
+  document.getElementById('q-title').textContent = CONFIG.question;
+  document.getElementById('q-sub').textContent = CONFIG.questionSub;
+  document.getElementById('success-title').innerHTML = CONFIG.successTitle;
+  document.getElementById('success-sub').textContent = CONFIG.successSub;
+
+  const vibe = (n=10) => navigator.vibrate && navigator.vibrate(n);
+
+  // Fire-and-forget call to the optional backend. Never blocks or breaks the page,
+  // and is a complete no-op if backend.enabled is false.
+  function notifyBackend(path, payload) {
+    if (!CONFIG.backend.enabled) return;
+    fetch(`${CONFIG.backend.baseUrl}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {})
+    }).catch(() => { /* she still gets her moment even if the backend is offline */ });
+  }
+
+  /* ---------------- Ambient: stars ---------------- */
+  const starsEl = document.getElementById('stars');
+  const starCount = window.innerWidth < 600 ? 45 : 70;
+  for (let i = 0; i < starCount; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = 1 + Math.random() * 2;
+    s.style.width = s.style.height = `${size}px`;
+    s.style.left = `${Math.random() * 100}vw`;
+    s.style.top = `${Math.random() * 100}vh`;
+    s.style.animationDuration = `${2 + Math.random() * 4}s`;
+    s.style.animationDelay = `${-Math.random() * 5}s`;
+    starsEl.appendChild(s);
+  }
+
+  /* ---------------- Ambient: floating petals ---------------- */
+  const petalsEl = document.getElementById('petals');
+  const petalIcons = ['🌹', '✨', '🥀', '💫', '🌸'];
+  const petalCount = window.innerWidth < 600 ? 9 : 14;
+  for (let i = 0; i < petalCount; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petalIcons[Math.floor(Math.random() * petalIcons.length)];
+    p.style.left = `${Math.random() * 100}vw`;
+    p.style.fontSize = `${1 + Math.random() * 1.3}rem`;
+    p.style.animationDuration = `${12 + Math.random() * 14}s`;
+    p.style.animationDelay = `${-Math.random() * 20}s`;
+    petalsEl.appendChild(p);
+  }
+
+  /* ---------------- Confetti helpers ---------------- */
+  // Use our own canvas with useWorker disabled — some sandboxed/embedded
+  // environments block Worker creation, which otherwise logs a harmless
+  // but noisy "Could not load worker" warning.
+  let fire = null;
+  if (typeof confetti === 'function' && typeof confetti.create === 'function') {
+    const confettiCanvas = document.createElement('canvas');
+    confettiCanvas.style.position = 'fixed';
+    confettiCanvas.style.inset = '0';
+    confettiCanvas.style.zIndex = '1000';
+    confettiCanvas.style.pointerEvents = 'none';
+    document.body.appendChild(confettiCanvas);
+    fire = confetti.create(confettiCanvas, { resize: true, useWorker: false });
+  } else if (typeof confetti === 'function') {
+    fire = confetti;
+  }
+
+  function softBurst() {
+    if (!fire) return;
+    fire({ particleCount: 60, spread: 70, startVelocity: 28, origin: { y: 0.5 },
+      colors: ['#e8c673', '#d88a93', '#fbf4e7'] });
+  }
+  function massiveBurst() {
+    if (!fire) return;
+    const end = Date.now() + 2600;
+    const colors = ['#e8c673', '#d88a93', '#b5495b', '#fbf4e7'];
+    (function frame() {
+      fire({ particleCount: 5, angle: 60, spread: 60, startVelocity: 35, origin: { x: 0, y: 0.6 }, colors });
+      fire({ particleCount: 5, angle: 120, spread: 60, startVelocity: 35, origin: { x: 1, y: 0.6 }, colors });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+  }
+
+  /* ---------------- Intro: open the letter ---------------- */
+  const introStage = document.getElementById('intro-stage');
+  const envelopeWrap = document.getElementById('envelope-wrap');
+  const letterCard = document.getElementById('letter-card');
+  let opened = false;
+
+  function openLetter() {
+    if (opened) return;
+    opened = true;
+    vibe(15);
+    envelopeWrap.classList.add('opened');
+    softBurst();
+    setTimeout(() => {
+      introStage.classList.add('hidden-state');
+      letterCard.classList.remove('hidden-state');
+    }, 750);
+  }
+  document.getElementById('wax-seal').addEventListener('click', openLetter);
+  introStage.addEventListener('click', openLetter);
+
+  /* ---------------- The "No" button runs away ---------------- */
+  const noBtn = document.getElementById('no-btn');
+  const yesBtn = document.getElementById('yes-btn');
+  const funnyPhrases = ["Are you sure?", "Wrong button! 😉", "Oops, missed!", "Try again!", "Haha, nope!", "Just say Yes 💖"];
+  let hoverCount = 0;
+  let yesScale = 1;
+
+  function dodge(e) {
+    if (e && e.cancelable) e.preventDefault();
+    vibe(8);
+    if (noBtn.style.position !== 'fixed') {
+      noBtn.style.position = 'fixed';
+      noBtn.style.zIndex = '100';
+    }
+    const margin = 14;
+    const btnW = noBtn.offsetWidth || 90;
+    const btnH = noBtn.offsetHeight || 44;
+    const cardRect = letterCard.getBoundingClientRect();
+
+    // Only ever land OUTSIDE the letter card, never on top of its text/buttons
+    const zones = [];
+    const topSpace = cardRect.top - margin * 2;
+    if (topSpace > btnH) {
+      zones.push({ minY: margin, maxY: cardRect.top - margin - btnH });
+    }
+    const bottomY0 = cardRect.bottom + margin;
+    const bottomSpace = window.innerHeight - bottomY0 - margin;
+    if (bottomSpace > btnH) {
+      zones.push({ minY: bottomY0, maxY: window.innerHeight - margin - btnH });
+    }
+
+    const minX = margin;
+    const maxX = Math.max(minX, window.innerWidth - btnW - margin);
+    const randomX = minX + Math.floor(Math.random() * Math.max(1, maxX - minX));
+
+    if (zones.length) {
+      const zone = zones[Math.floor(Math.random() * zones.length)];
+      const randomY = zone.minY + Math.floor(Math.random() * Math.max(1, zone.maxY - zone.minY));
+      noBtn.style.left = `${randomX}px`;
+      noBtn.style.top = `${randomY}px`;
+    } else {
+      // No room above/below (very short screen) — tuck it into a top corner, still clear of the card
+      noBtn.style.left = `${randomX}px`;
+      noBtn.style.top = `${margin}px`;
+    }
+
+    noBtn.textContent = funnyPhrases[hoverCount % funnyPhrases.length];
+    hoverCount++;
+    if (yesScale < 1.6) {
+      yesScale += 0.12;
+      yesBtn.style.transform = `scale(${yesScale})`;
+    }
+  }
+  noBtn.addEventListener('mouseover', dodge);
+  noBtn.addEventListener('touchstart', dodge, { passive: false });
+  noBtn.addEventListener('click', dodge); // safety net: if a click ever lands anyway, it just dodges again
+
+  /* ---------------- Yes! ---------------- */
+  const stageQuestion = document.getElementById('stage-question');
+  const stageSuccess = document.getElementById('stage-success');
+
+  yesBtn.addEventListener('click', () => {
+    vibe(20);
+
+    // Retire the runaway "No" button completely — it's done its job, and being
+    // position:fixed it would otherwise keep floating over content as the page
+    // grows and you scroll through the success stage below.
+    noBtn.style.display = 'none';
+    noBtn.style.position = '';
+    noBtn.style.left = '';
+    noBtn.style.top = '';
+
+    stageQuestion.classList.add('hidden-state');
+    stageSuccess.classList.remove('hidden-state');
+    massiveBurst();
+    initSuccessStage();
+    notifyBackend('/api/yes');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ---------------- Success stage setup (runs once) ---------------- */
+  let successInitialized = false;
+  function initSuccessStage() {
+    if (successInitialized) return;
+    successInitialized = true;
+
+    // Days-together counter
+    if (CONFIG.startDate) {
+      const start = new Date(CONFIG.startDate);
+      const days = Math.max(0, Math.floor((Date.now() - start) / 86400000));
+      document.getElementById('days-box').style.display = 'block';
+      const numEl = document.getElementById('days-number');
+      let current = 0;
+      const step = Math.max(1, Math.ceil(days / 60));
+      const tick = setInterval(() => {
+        current = Math.min(days, current + step);
+        numEl.textContent = current;
+        if (current >= days) clearInterval(tick);
+      }, 16);
+    }
+
+    // Timeline
+    const tlContainer = document.getElementById('timeline-container');
+    CONFIG.timeline.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'timeline-item' + (item.isToday ? ' is-today' : '');
+      div.innerHTML = `<span class="t-label">${item.label}</span><p>${item.text}</p>`;
+      tlContainer.appendChild(div);
+    });
+
+    // Reasons (shuffled, no immediate repeats)
+    let reasons = shuffle([...CONFIG.reasons]);
+    let reasonPos = 0;
+    document.getElementById('reason-total').textContent = reasons.length;
+    function showReason(i) {
+      document.getElementById('reason-index').textContent = (i % reasons.length) + 1;
+      document.getElementById('reason-text').textContent = `"${reasons[i % reasons.length]}"`;
+    }
+    showReason(0);
+    document.getElementById('reason-btn').addEventListener('click', () => {
+      vibe(8);
+      const textEl = document.getElementById('reason-text');
+      textEl.classList.add('fading');
+      setTimeout(() => {
+        reasonPos++;
+        if (reasonPos % reasons.length === 0) reasons = shuffle(reasons);
+        showReason(reasonPos);
+        textEl.classList.remove('fading');
+      }, 180);
+    });
+
+    // Date vibe options
+    const foodPicker = document.getElementById('food-picker');
+    CONFIG.dateVibes.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.value;
+      opt.textContent = v.label;
+      foodPicker.appendChild(opt);
+    });
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  /* ---------------- Plan-the-date form + modal ---------------- */
+  const dateForm = document.getElementById('date-form');
+  const modal = document.getElementById('modal');
+  let lastChosen = { dateStr: '', vibeLabel: '' };
+
+  dateForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (document.activeElement) document.activeElement.blur();
+
+    const dateVal = document.getElementById('date-picker').value;
+    const vibeVal = document.getElementById('food-picker').value;
+    const vibeObj = CONFIG.dateVibes.find(v => v.value === vibeVal);
+    const niceDate = dateVal
+      ? new Date(dateVal + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+      : '';
+    lastChosen = { dateStr: niceDate, vibeLabel: vibeObj ? vibeObj.label : '' };
+
+    document.getElementById('modal-text').textContent =
+      `${niceDate || 'Our date'} · ${lastChosen.vibeLabel}. I can't wait to see you then.`;
+
+    notifyBackend('/api/plan', { date: lastChosen.dateStr, vibe: lastChosen.vibeLabel });
+
+    modal.classList.remove('hidden-state');
+    requestAnimationFrame(() => modal.classList.add('active'));
+    softBurst();
+  });
+
+  document.getElementById('close-modal').addEventListener('click', () => {
+    modal.classList.remove('active');
+    setTimeout(() => modal.classList.add('hidden-state'), 350);
+  });
+
+  /* ---------------- Downloadable keepsake card ---------------- */
+  document.getElementById('download-keepsake').addEventListener('click', () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1000;
+    canvas.height = 650;
+    const ctx = canvas.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 1000, 650);
+    bg.addColorStop(0, '#14122B');
+    bg.addColorStop(1, '#2b1c3d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1000, 650);
+
+    ctx.strokeStyle = '#e8c673';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(30, 30, 940, 590);
+    ctx.strokeStyle = 'rgba(232,198,115,0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(46, 46, 908, 558);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e8c673';
+    ctx.font = '30px Georgia';
+    ctx.fillText('✦', 500, 120);
+
+    ctx.fillStyle = '#fbf4e7';
+    ctx.font = 'italic 54px Georgia';
+    ctx.fillText("It's Official", 500, 210);
+
+    ctx.fillStyle = '#d88a93';
+    ctx.font = '24px Georgia';
+    ctx.fillText(`${CONFIG.hisName} & ${CONFIG.herName}`, 500, 255);
+
+    ctx.strokeStyle = 'rgba(232,198,115,0.5)';
+    ctx.beginPath();
+    ctx.moveTo(370, 290);
+    ctx.lineTo(630, 290);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fbf4e7';
+    ctx.font = '30px Georgia';
+    ctx.fillText(lastChosen.dateStr || 'Our special date', 500, 370);
+
+    ctx.fillStyle = '#e8c673';
+    ctx.font = '22px Georgia';
+    ctx.fillText(lastChosen.vibeLabel || '', 500, 415);
+
+    ctx.fillStyle = 'rgba(251,244,231,0.7)';
+    ctx.font = 'italic 20px Georgia';
+    ctx.fillText('A little proof that love said yes.', 500, 540);
+
+    const link = document.createElement('a');
+    link.download = 'our-date-keepsake.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+
+});
+</script>
+</body>
+</html>
